@@ -1,52 +1,80 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
 
 #define MAX_TERRITORIOS 5
 
-// Definição da struct Territorio
 typedef struct {
     char nome[40];
     char cor[20];
     int tropas;
 } Territorio;
 
-// Função para remover quebra de linha do fgets
-void limparNovaLinha(char *str) {
-    size_t len = strlen(str);
-    if (len > 0 && str[len - 1] == '\n') {
-        str[len - 1] = '\0';
+// Remove \n inserido pelo fgets
+void limparEntrada(char *str) {
+    str[strcspn(str, "\n")] = '\0';
+}
+
+// Verifica se a string é um número inteiro válido
+int ehNumeroInteiro(const char *str) {
+    // Se string vazia → inválido
+    if (str[0] == '\0')
+        return 0;
+
+    // Permitir possível sinal no início (+ ou -)
+    int i = 0;
+    if (str[0] == '-' || str[0] == '+') {
+        if (str[1] == '\0') return 0;  
+        i = 1;
     }
+
+    // Cada caractere tem que ser dígito
+    for (; str[i] != '\0'; i++) {
+        if (!isdigit(str[i])) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 int main() {
-
     Territorio mapa[MAX_TERRITORIOS];
+    char buffer[32]; // maior, para segurança
 
+    printf(">>> VERSAO NOVA CARREGADA <<<\n");
     printf("=== Cadastro Inicial dos Territorios ===\n");
 
     for (int i = 0; i < MAX_TERRITORIOS; i++) {
         printf("\n--- Territorio %d ---\n", i + 1);
 
-        // Leitura do nome
+        // LER NOME
         printf("Nome do territorio: ");
         fgets(mapa[i].nome, sizeof(mapa[i].nome), stdin);
-        limparNovaLinha(mapa[i].nome);
+        limparEntrada(mapa[i].nome);
 
-        // Leitura da cor do exercito
+        // LER COR
         printf("Cor do exercito: ");
         fgets(mapa[i].cor, sizeof(mapa[i].cor), stdin);
-        limparNovaLinha(mapa[i].cor);
+        limparEntrada(mapa[i].cor);
 
-        // Leitura do numero de tropas
-        printf("Numero de tropas: ");
-        scanf("%d", &mapa[i].tropas);
+        // LER TROPAS (com validação)
+        while (1) {
+            printf("Numero de tropas: ");
+            fgets(buffer, sizeof(buffer), stdin);
+            limparEntrada(buffer);
 
-        // Limpar buffer do teclado antes do próximo fgets
-        getchar();
+            if (ehNumeroInteiro(buffer)) {
+                mapa[i].tropas = atoi(buffer);
+                if (mapa[i].tropas >= 0) break; // número válido
+            }
+
+            printf("⚠ Entrada inválida! Digite apenas números inteiros positivos.\n");
+        }
     }
 
-    // Exibição do mapa
-    printf("\n\n===== MAPA ATUAL =====\n");
+    // EXIBIÇÃO
+    printf("\n===== MAPA ATUAL =====\n");
 
     for (int i = 0; i < MAX_TERRITORIOS; i++) {
         printf("\nTerritorio %d:\n", i + 1);
