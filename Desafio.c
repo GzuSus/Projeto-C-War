@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include <ctype.h>
+// versão inicial - Desafio Nivel Novato
 
 typedef struct {
     char nome[40];
